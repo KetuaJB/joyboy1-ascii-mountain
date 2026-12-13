@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Mountain Calls — ASCII Roguelike</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body {
+    font-family: "Trebuchet MS", Verdana, system-ui, sans-serif;
+    background: linear-gradient(180deg,#bfe6ff 0%,#fff3cf 55%,#ffe3a3 100%);
+    color:#2b1d0e;
+  }
+  #wrap { width:1280px; height:800px; margin:0 auto; padding:14px 18px 10px; position:relative; }
+  header { display:flex; align-items:center; gap:16px; height:62px; }
+  h1 { font-size:31px; margin:0; letter-spacing:.5px; color:#5b2d0c; text-shadow:0 2px 0 #fff; white-space:nowrap; }
+  h1 .at { color:#c2410c; }
+  #questbar {
+    flex:1; background:#fffdf4; border:3px solid #7c4a12; border-radius:12px;
+    padding:7px 14px; font-size:17px; font-weight:700; box-shadow:0 3px 0 #7c4a12;
+  }
+  #questbar b { color:#b91c1c; }
+  main { display:flex; gap:14px; height:658px; }
+  #mapcard {
+    width:812px; background:#fff8dc; border:4px solid #7c4a12; border-radius:16px;
+    padding:10px 14px; box-shadow:0 5px 0 #7c4a12; position:relative;
+  }
+  #regionline { font-size:20px; font-weight:800; color:#5b2d0c; display:flex; justify-content:space-between; }
+  #regionline .phase { color:#b91c1c; }
+  #map {
+    font-family:"DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size:21px; line-height:1.12; letter-spacing:3.5px; font-weight:700;
+    margin:6px 0 0; white-space:pre; user-select:none;
+  }
+  #legend { font-size:14.5px; font-weight:700; margin-top:7px; color:#4a320f; }
+  #side { flex:1; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .card {
+    background:#fffdf4; border:3px solid #7c4a12; border-radius:14px;
+    padding:9px 13px; box-shadow:0 3px 0 #7c4a12; font-size:15.5px; line-height:1.32;
+  }
+  .card h2 { margin:0 0 4px; font-size:16px; letter-spacing:1.2px; color:#92400e; }
+  #regions { font-size:16px; font-weight:800; letter-spacing:1px; }
+  #regions .done { color:#15803d; } #regions .here { background:#f59e0b; border-radius:6px; padding:0 5px; color:#fff; }
+  #regions .todo { color:#a8a29e; }
+  .bar { height:12px; background:#e7e5e4; border:2px solid #57534e; border-radius:7px; overflow:hidden; display:inline-block; width:105px; vertical-align:-2px; }
+  .bar i { display:block; height:100%; background:#dc2626; }
+  .bar.st i { background:#2563eb; }
+  #gear span { display:inline-block; background:#fef3c7; border:2px solid #d97706; border-radius:8px; padding:1px 7px; margin:2px 2px 0 0; font-weight:700; font-size:14px; }
+  #gear span.miss { background:#f5f5f4; border-color:#d6d3d1; color:#a8a29e; }
+  #encounter { border-color:#b91c1c; background:#fff7ed; box-shadow:0 3px 0 #b91c1c; }
+  #encounter h2 { color:#b91c1c; font-size:18px; }
+  .choice {
+    display:block; width:100%; text-align:left; margin:4px 0; padding:5px 9px; cursor:pointer;
+    font:700 15px "Trebuchet MS", Verdana, sans-serif; color:#2b1d0e;
+    background:#fff; border:2.5px solid #b45309; border-radius:10px;
+  }
+  .choice:hover { background:#fef3c7; }
+  .choice small { display:block; font-weight:600; color:#57534e; font-size:13.5px; }
+  .choice .key { background:#b91c1c; color:#fff; border-radius:5px; padding:0 6px; margin-right:6px; }
+  #log { font-size:14.5px; min-height:58px; }
+  #log div:first-child { font-weight:800; }
+  footer { height:40px; display:flex; gap:14px; align-items:center; font-size:14px; font-weight:700; margin-top:6px; }
+  #controls { background:#2b1d0e; color:#fff7ed; border-radius:10px; padding:8px 14px; flex:1; }
+  #credits { color:#5b2d0c; text-align:right; }
+  #overlay {
+    position:absolute; inset:90px 190px 90px; background:#fffdf4; border:5px solid #b91c1c;
+    border-radius:22px; box-shadow:0 10px 0 rgba(0,0,0,.25); padding:34px 44px; text-align:center; display:none; z-index:5;
+  }
+  #overlay h2 { font-size:44px; margin:6px 0; color:#b91c1c; }
+  #overlay p { font-size:20px; line-height:1.45; font-weight:700; }
+  #overlay .big { font-family:ui-monospace,monospace; font-size:30px; letter-spacing:6px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1><span class="at">@</span> WHEN THE MOUNTAIN CALLS</h1>
+    <div id="questbar"></div>
+  </header>
+  <main>
+    <section id="mapcard">
+      <div id="regionline"></div>
+      <pre id="map" aria-label="ASCII mountain pass map"></pre>
+      <div id="legend"></div>
+    </section>
+    <aside id="side">
+      <div class="card" id="panel"></div>
+      <div class="card" id="encounter" style="display:none"></div>
+      <div class="card" id="logcard"><h2>▶ WHAT HAPPENED</h2><div id="log"></div></div>
+    </aside>
+  </main>
+  <footer>
+    <div id="controls">⌨ WASD/arrows move · . wait · 1–4 tactic · E eat · N new seed · click a choice</div>
+    <div id="credits">Credits: original ASCII art &amp; code by Akun 1 — no external assets.</div>
+  </footer>
+  <div id="overlay"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
