@@ -4,6 +4,8 @@
 [![rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/KetuaJB/joyboy1-ascii-mountain/rank.svg)](https://make.fun/competitions/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
 [![reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/KetuaJB/joyboy1-ascii-mountain/reward.svg)](https://make.fun/competitions/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
 
+**⛰ Cross 9 regions → finish the quest → the pass changes behind you → get home alive.**
+
 An original desktop-browser ASCII roguelike. One `@` adventurer crosses a
 seeded mountain pass of **nine connected regions**, one keyboard turn at a
 time. Each seed sets exactly one quest — recover the Sun Relic, break the
