@@ -11,11 +11,15 @@ export function render(s) {
   document.getElementById("regionline").innerHTML =
     `<span>REGION ${s.region}/9 · ${esc(s.regionName)}</span>` +
     `<span class="phase">${s.phase === "return" ? "⚠ RETURN — THE PASS HAS CHANGED" : s.phase === "end" ? "RUN OVER" : "OUTWARD →"}</span>`;
+  const hook = document.getElementById("hook");
+  hook.textContent = s.encounter
+    ? `⚔ ${CREATURES[s.encounter.kind].name.toUpperCase()} BLOCKS YOU — SHOVE · GEAR · FEED · FLEE: TERRAIN DECIDES!`
+    : s.phase === "return" ? "⚠ QUEST DONE — THE PASS HAS CHANGED! CROSS 9 REGIONS BACK HOME TO H"
+    : s.phase === "end" ? (s.outcome === "victory" ? "🏆 YOU CAME HOME — NEW SEED, NEW MOUNTAIN (N)" : "💀 THE MOUNTAIN KEEPS YOU — NEW SEED, NEW MOUNTAIN (N)")
+    : `⛰ CROSS 9 REGIONS → ${s.quest.verb} → THE PASS CHANGES → GET HOME`;
   renderMap(s);
   document.getElementById("legend").innerHTML =
-    `<b style="color:#c2410c">@ you</b> · ^ peak · T pine · <span style="color:#0284c7">~ stream</span> · ` +
-    `<span style="color:#dc2626">* thorn</span> · ! signpost · &gt; next region · &lt; back · ` +
-    `w wolf g goat-bandit s stone-sprite c crow · letters = gear`;
+    `<b style="color:#fff;background:#ea580c;border-radius:5px;padding:0 6px">@ YOU</b> <b style="color:#fff;background:#dc2626;border-radius:5px;padding:0 6px">FOE</b> <b style="color:#dc2626">* thorn — shove foes in!</b> · <b style="color:#0284c7">~ stream</b> · T pine · ^ peak · <b>&gt; next</b> · gold = GEAR`;
   renderPanel(s);
   renderEncounter(s);
   // During a fight the choice card takes the log's space — all 4 tactics visible.
@@ -37,11 +41,13 @@ function renderMap(s) {
       const isGear = s.items.some(i => i.x === x && i.y === y);
       const col = isGear ? "#b45309" : (TILE_COLORS[ch] || "#44403c");
       const isFoe = s.foes.some(f => f.x === x && f.y === y);
-      const bg = ch === "@" ? "background:#fdba74;border-radius:4px;"
-        : isGear ? "background:#fde68a;border-radius:4px;"
-        : isFoe ? "background:#fecaca;border-radius:4px;"
+      const dim = (ch === ":" || ch === ",") ? "opacity:.32;" : "";
+      const bg = ch === "@" ? "background:#ea580c;color:#fff;border-radius:5px;box-shadow:0 0 0 3px #9a3412;"
+        : isGear ? "background:#facc15;color:#713f12;border-radius:5px;box-shadow:0 0 0 2px #b45309;"
+        : isFoe ? "background:#dc2626;color:#fff;border-radius:5px;box-shadow:0 0 0 3px #7f1d1d;"
+        : (ch === ">" || ch === "<" || ch === "H" || ch === "Ω" || ch === "✦" || ch === "B") ? "background:#fef08a;border-radius:5px;box-shadow:0 0 0 2px #b91c1c;"
         : ch === "." ? "background:#fde9c8;" : "";
-      html += `<span style="color:${col};${bg}">${esc(ch)}</span>`;
+      html += `<span style="color:${col};${dim}${bg}">${esc(ch)}</span>`;
     }
     html += "\n";
   }
@@ -68,9 +74,9 @@ function renderPanel(s) {
     <h2>🧭 SEED · REGION · QUEST · CLUE · GEAR</h2>
     <div><b>Seed:</b> <code>${esc(s.seed)}</code> &nbsp;<b>Turn:</b> ${s.turns} &nbsp;<b>Region:</b> ${s.region} of 9</div>
     <div id="regions">${dots}</div>
-    <div><b>Quest:</b> ${s.quest.verb} — ${esc(s.quest.target)}</div>
+    ${s.encounter ? "" : `<div style="font-size:17px"><b>Quest:</b> <b style="color:#b91c1c">${s.quest.verb}</b> — ${esc(s.quest.target)}</div>
     <div>💡 ${esc(s.quest.clue)}</div>
-    ${gateLine}${changed}
+    ${gateLine}${changed}`}
     <div style="margin-top:4px"><b>HP</b> ${s.hp}/${s.maxHp} <span class="bar"><i style="width:${100 * s.hp / s.maxHp}%"></i></span>
       <b>Stamina</b> ${s.stamina}/10 <span class="bar st"><i style="width:${10 * s.stamina}%"></i></span></div>
     <div>🍞 Rations ${s.rations} (E = eat +6 HP) · 🪔 Oil ${s.oil} · 🧂 Salt ${s.salt} · ⚔ Beaten ${s.kills} · 🤝 Spared ${s.spared}</div>
@@ -82,7 +88,7 @@ function renderEncounter(s) {
   if (!s.encounter) { box.style.display = "none"; box.innerHTML = ""; return; }
   const foe = s.encounter, c = CREATURES[foe.kind];
   box.style.display = "block";
-  box.innerHTML = `<h2>⚔ ENCOUNTER: ${foe.kind} ${c.name} — HP ${foe.hp}/${foe.maxHp}</h2>
+  box.innerHTML = `<h2>⚔ ${c.name.toUpperCase()} (${foe.kind}) — HP ${foe.hp}/${foe.maxHp}</h2>
     <div><i>${c.note}.</i> <b>Pick your tactic (1–4):</b></div>` +
     choicesFor(s, foe).map(ch =>
       `<button class="choice" data-key="${ch.key}"><span class="key">${ch.key}</span>${esc(ch.name)}<small>${esc(ch.detail)}</small></button>`).join("");
